@@ -29,7 +29,10 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
   </dependencies>
-  <build><plugins>
+  <build>
+    <!-- En Tomcat el nombre del WAR es el base path: la API queda en /finanzas-back/api/... -->
+    <finalName>finanzas-back</finalName>
+    <plugins>
     <plugin>
       <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
       <configuration>

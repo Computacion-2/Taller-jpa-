@@ -2,6 +2,8 @@
 
 Aplicación con interfaz web para administrar usuarios, roles y permisos, y una API REST para gestionar cuentas, movimientos, presupuestos, deudas y planes de ahorro.
 
+**Taller Frontend:** la carpeta [`frontend/`](frontend/) contiene la SPA en React que consume esta API con JWT. Su ejecución, despliegue en Tomcat y arquitectura están en [frontend/README.md](frontend/README.md).
+
 ## Ejecutar la aplicación
 
 Requisitos: **JDK 17 o 21**, con `java` disponible en la terminal, e internet para la primera descarga de dependencias. El proyecto incluye Maven Wrapper.
@@ -18,8 +20,10 @@ Requisitos: **JDK 17 o 21**, con `java` disponible en la terminal, e internet pa
 3. Iniciar la aplicación con el WAR generado:
 
    ```shell
-   java -jar target/finanzas-personales-1.0.0.war
+   java -jar target/finanzas-back.war
    ```
+
+   El WAR se llama `finanzas-back.war` (`<finalName>` del `pom.xml`) para que, al desplegarlo en Tomcat, la API quede en `/finanzas-back/api/...`.
 
 4. Mantener esa terminal abierta y entrar a [http://localhost:8080/login](http://localhost:8080/login).
 
