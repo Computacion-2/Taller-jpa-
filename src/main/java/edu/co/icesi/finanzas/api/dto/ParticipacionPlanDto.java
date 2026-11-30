@@ -6,6 +6,7 @@ import edu.co.icesi.finanzas.entity.enums.*;
 public record ParticipacionPlanDto(
     Long planId,
     Long usuarioId,
+    String usuarioNombre,
     BigDecimal metaIndividual,
     LocalDate fechaAceptacion,
     EstadoParticipacion estado

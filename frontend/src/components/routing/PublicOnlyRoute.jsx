@@ -7,9 +7,10 @@ import { FullPageLoader } from '../ui/Spinner';
  * usuario intentaba abrir antes del login (guardada por ProtectedRoute) o al inicio.
  */
 export default function PublicOnlyRoute() {
-  const { status } = useAuth();
+  const { status, profileError } = useAuth();
   const location = useLocation();
-  if (status === 'checking') {
+  // Si el perfil no se pudo cargar se muestra el login, para no dejar la pantalla cargando sin fin.
+  if (status === 'checking' && !profileError) {
     return <FullPageLoader message="Verificando tu sesión..." />;
   }
   if (status === 'authenticated') {

@@ -23,7 +23,7 @@ export default function PlanesPage() {
   const columns = [
     { key: 'nombre', header: 'Plan', render: (p) => <Link to={`/planes/${p.id}`} className="table__link">{p.nombre}</Link> },
     { key: 'tipo', header: 'Tipo', render: (p) => <EnumBadge type="tipoPlan" value={p.tipo} /> },
-    { key: 'propietarioId', header: 'Propietario', render: (p) => users.nameOf(p.propietarioId), searchValue: (p) => users.nameOf(p.propietarioId) },
+    { key: 'propietarioId', header: 'Propietario', render: (p) => users.nameOf(p.propietarioId, p.propietarioNombre), searchValue: (p) => users.nameOf(p.propietarioId, p.propietarioNombre) },
     { key: 'montoObjetivo', header: 'Objetivo', align: 'right', render: (p) => formatMoney(p.montoObjetivo) },
     {
       key: 'avance',

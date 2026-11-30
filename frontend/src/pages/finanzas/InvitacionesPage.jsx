@@ -34,7 +34,7 @@ export default function InvitacionesPage() {
 
   const planName = (invitacion) => {
     const plan = planes.byId.get(invitacion.planId);
-    return plan ? <Link to={`/planes/${plan.id}`} className="table__link">{plan.nombre}</Link> : `Plan #${invitacion.planId}`;
+    return plan ? <Link to={`/planes/${plan.id}`} className="table__link">{plan.nombre}</Link> : invitacion.planNombre;
   };
 
   const answer = async (invitacion, estado) => {
@@ -51,20 +51,20 @@ export default function InvitacionesPage() {
   };
 
   const baseColumns = [
-    { key: 'planId', header: 'Plan', render: planName, searchValue: (i) => planes.byId.get(i.planId)?.nombre ?? i.planId },
+    { key: 'planId', header: 'Plan', render: planName, searchValue: (i) => i.planNombre },
     { key: 'fechaInvitacion', header: 'Enviada', render: (i) => formatDate(i.fechaInvitacion) },
     { key: 'estado', header: 'Estado', render: (i) => <EnumBadge type="estadoInvitacion" value={i.estado} /> },
   ];
 
   const receivedColumns = [
     ...baseColumns.slice(0, 1),
-    { key: 'usuarioInvitadorId', header: 'Te invitó', render: (i) => users.nameOf(i.usuarioInvitadorId) },
+    { key: 'usuarioInvitadorId', header: 'Te invitó', render: (i) => users.nameOf(i.usuarioInvitadorId, i.usuarioInvitadorNombre) },
     ...baseColumns.slice(1),
   ];
 
   const otherColumns = [
     ...baseColumns.slice(0, 1),
-    { key: 'usuarioInvitadoId', header: 'Invitado', render: (i) => users.nameOf(i.usuarioInvitadoId) },
+    { key: 'usuarioInvitadoId', header: 'Invitado', render: (i) => users.nameOf(i.usuarioInvitadoId, i.usuarioInvitadoNombre) },
     { key: 'fechaRespuesta', header: 'Respondida', render: (i) => formatDate(i.fechaRespuesta) },
     ...baseColumns.slice(1),
   ];

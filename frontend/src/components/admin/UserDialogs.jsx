@@ -3,6 +3,7 @@ import EntityForm from '../crud/EntityForm';
 import ResetPasswordModal from './ResetPasswordModal';
 import UserRolesModal from './UserRolesModal';
 import Modal, { ConfirmDialog } from '../ui/Modal';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { getErrorMessage } from '../../api/errors';
 import { usuariosService } from '../../api/services';
@@ -25,6 +26,7 @@ function userFields(isEdit, monedas, roles) {
 
 function UserFormModal({ dialog, monedas, roles, onClose, onSaved }) {
   const toast = useToast();
+  const { user: me, refreshProfile } = useAuth();
   const isEdit = dialog.type === 'edit';
   const fields = userFields(isEdit, monedas, roles);
 
@@ -32,6 +34,9 @@ function UserFormModal({ dialog, monedas, roles, onClose, onSaved }) {
     const body = toRequestBody(fields, values);
     if (isEdit) {
       await usuariosService.update(dialog.user.id, body);
+      if (dialog.user.id === me.id) {
+        refreshProfile();
+      }
     } else {
       await usuariosService.create(body);
     }

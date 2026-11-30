@@ -6,6 +6,7 @@ import edu.co.icesi.finanzas.api.dto.*;
 public interface AportePlanMapper {
     @Mapping(target = "planId", source = "plan.id")
     @Mapping(target = "usuarioId", source = "usuario.id")
+    @Mapping(target = "usuarioNombre", source = "usuario.nombreCompleto")
     @Mapping(target = "cuentaId", source = "cuenta.id")
     AportePlanDto entityToDto(AportePlan entity);
     @Mapping(target = "id", ignore = true)

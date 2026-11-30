@@ -26,7 +26,8 @@ export function useUserOptions() {
     [users],
   );
 
-  const nameOf = useCallback((id) => {
+  // fallback: nombre que ya trae el backend, para quien no puede consultar la lista de usuarios.
+  const nameOf = useCallback((id, fallback) => {
     if (id === null || id === undefined) {
       return '—';
     }
@@ -34,7 +35,7 @@ export function useUserOptions() {
       return isAdmin ? `${user.nombreCompleto} (tú)` : 'Tú';
     }
     const found = users.find((item) => item.id === id);
-    return found ? found.nombreCompleto : `Usuario #${id}`;
+    return found?.nombreCompleto ?? fallback ?? `Usuario #${id}`;
   }, [users, user, isAdmin]);
 
   return { users, options, nameOf, loading, isAdmin, currentUserId: user?.id };

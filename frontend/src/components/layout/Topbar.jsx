@@ -16,7 +16,7 @@ export default function Topbar({ onToggleMenu }) {
   const navigate = useNavigate();
 
   const onLogout = () => {
-    logout();
+    logout('manual');
     toast.info('Sesión cerrada. ¡Hasta pronto!');
     navigate('/login', { replace: true });
   };

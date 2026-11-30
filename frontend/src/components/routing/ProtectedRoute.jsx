@@ -6,12 +6,12 @@ import { useAuth } from '../../hooks/useAuth';
 
 /**
  * Wrapper de rutas protegidas.
- * - Sin sesion: redirige a /login y recuerda la ruta solicitada.
+ * - Sin sesion: redirige a /login y recuerda la ruta solicitada (salvo si el usuario salio a proposito).
  * - Con sesion pero sin la autoridad requerida (allow): redirige a /acceso-denegado.
  * Se usa como elemento de una ruta padre (<Outlet />) o envolviendo un componente (children).
  */
 export default function ProtectedRoute({ allow, children }) {
-  const { status, hasAnyAuthority, profileError, retryProfile, logout } = useAuth();
+  const { status, hasAnyAuthority, profileError, retryProfile, logout, logoutReason } = useAuth();
   const location = useLocation();
 
   if (status === 'checking' && profileError) {
@@ -35,7 +35,8 @@ export default function ProtectedRoute({ allow, children }) {
     return <FullPageLoader message="Verificando tu sesión..." />;
   }
   if (status !== 'authenticated') {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    const state = logoutReason === 'manual' ? null : { from: location };
+    return <Navigate to="/login" replace state={state} />;
   }
   if (!hasAnyAuthority(allow)) {
     return <Navigate to="/acceso-denegado" replace state={{ from: location.pathname }} />;

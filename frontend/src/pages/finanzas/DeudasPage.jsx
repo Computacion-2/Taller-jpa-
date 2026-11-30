@@ -14,6 +14,9 @@ function validate(values) {
     contraparteNombre: !values.contraparteNombre?.trim() && !values.contraparteUsuarioId
       ? 'Indica el nombre de la contraparte o su id de usuario.'
       : null,
+    contraparteUsuarioId: values.contraparteUsuarioId && Number(values.contraparteUsuarioId) === Number(values.usuarioId)
+      ? 'La contraparte debe ser otra persona.'
+      : null,
     fechaLimite: dateOrderError(values.fechaOrigen, values.fechaLimite, 'No puede ser anterior a la fecha de origen.'),
   };
 }

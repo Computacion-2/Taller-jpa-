@@ -2622,7 +2622,7 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{userToken}}"
+            "value": "Bearer {{adminToken}}"
           },
           {
             "key": "Content-Type",

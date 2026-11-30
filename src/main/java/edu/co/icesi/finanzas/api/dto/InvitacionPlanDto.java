@@ -6,8 +6,11 @@ import edu.co.icesi.finanzas.entity.enums.*;
 public record InvitacionPlanDto(
     Long id,
     Long planId,
+    String planNombre,
     Long usuarioInvitadoId,
+    String usuarioInvitadoNombre,
     Long usuarioInvitadorId,
+    String usuarioInvitadorNombre,
     EstadoInvitacion estado,
     LocalDate fechaInvitacion,
     LocalDate fechaRespuesta
