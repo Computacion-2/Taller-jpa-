@@ -18,6 +18,11 @@ const MovimientosPage = lazy(() => import('./pages/finanzas/MovimientosPage'));
 const RecurrentesPage = lazy(() => import('./pages/finanzas/RecurrentesPage'));
 const CategoriasPage = lazy(() => import('./pages/finanzas/CategoriasPage'));
 const PresupuestosPage = lazy(() => import('./pages/finanzas/PresupuestosPage'));
+const DeudasPage = lazy(() => import('./pages/finanzas/DeudasPage'));
+const DeudaDetallePage = lazy(() => import('./pages/finanzas/DeudaDetallePage'));
+const PlanesPage = lazy(() => import('./pages/finanzas/PlanesPage'));
+const PlanDetallePage = lazy(() => import('./pages/finanzas/PlanDetallePage'));
+const InvitacionesPage = lazy(() => import('./pages/finanzas/InvitacionesPage'));
 
 const UsuariosPage = lazy(() => import('./pages/admin/UsuariosPage'));
 const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
@@ -57,6 +62,11 @@ const routes = [
               { path: '/recurrentes', element: <RecurrentesPage /> },
               { path: '/categorias', element: <CategoriasPage /> },
               { path: '/presupuestos', element: <PresupuestosPage /> },
+              { path: '/deudas', element: <DeudasPage /> },
+              { path: '/deudas/:id', element: <DeudaDetallePage /> },
+              { path: '/planes', element: <PlanesPage /> },
+              { path: '/planes/:id', element: <PlanDetallePage /> },
+              { path: '/invitaciones', element: <InvitacionesPage /> },
             ],
           },
           {
