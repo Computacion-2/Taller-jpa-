@@ -3,7 +3,7 @@ import { createBrowserRouter } from 'react-router';
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/routing/ProtectedRoute';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute';
-import { FINANCE_ACCESS } from './auth/roles';
+import { ADMIN_ACCESS, FINANCE_ACCESS } from './auth/roles';
 
 // Cada pagina se descarga solo cuando se visita (code splitting con React.lazy).
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -18,6 +18,13 @@ const MovimientosPage = lazy(() => import('./pages/finanzas/MovimientosPage'));
 const RecurrentesPage = lazy(() => import('./pages/finanzas/RecurrentesPage'));
 const CategoriasPage = lazy(() => import('./pages/finanzas/CategoriasPage'));
 const PresupuestosPage = lazy(() => import('./pages/finanzas/PresupuestosPage'));
+
+const UsuariosPage = lazy(() => import('./pages/admin/UsuariosPage'));
+const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
+const PermisosPage = lazy(() => import('./pages/admin/PermisosPage'));
+const AsignacionesPage = lazy(() => import('./pages/admin/AsignacionesPage'));
+const MonedasPage = lazy(() => import('./pages/admin/MonedasPage'));
+const TiposCuentaPage = lazy(() => import('./pages/admin/TiposCuentaPage'));
 
 /**
  * Mapa de rutas de la SPA.
@@ -50,6 +57,17 @@ const routes = [
               { path: '/recurrentes', element: <RecurrentesPage /> },
               { path: '/categorias', element: <CategoriasPage /> },
               { path: '/presupuestos', element: <PresupuestosPage /> },
+            ],
+          },
+          {
+            element: <ProtectedRoute allow={ADMIN_ACCESS} />,
+            children: [
+              { path: '/admin/usuarios', element: <UsuariosPage /> },
+              { path: '/admin/roles', element: <RolesPage /> },
+              { path: '/admin/permisos', element: <PermisosPage /> },
+              { path: '/admin/asignaciones', element: <AsignacionesPage /> },
+              { path: '/admin/monedas', element: <MonedasPage /> },
+              { path: '/admin/tipos-cuenta', element: <TiposCuentaPage /> },
             ],
           },
           { path: '*', element: <NotFoundPage /> },
