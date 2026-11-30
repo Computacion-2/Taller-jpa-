@@ -19,8 +19,8 @@ export default function InvitacionesSection({ plan, canManage }) {
   const canEdit = () => isAdmin;
 
   const columns = [
-    { key: 'usuarioInvitadoId', header: 'Invitado', render: (i) => <strong>{users.nameOf(i.usuarioInvitadoId)}</strong> },
-    { key: 'usuarioInvitadorId', header: 'Invitó', render: (i) => users.nameOf(i.usuarioInvitadorId) },
+    { key: 'usuarioInvitadoId', header: 'Invitado', render: (i) => <strong>{users.nameOf(i.usuarioInvitadoId, i.usuarioInvitadoNombre)}</strong> },
+    { key: 'usuarioInvitadorId', header: 'Invitó', render: (i) => users.nameOf(i.usuarioInvitadorId, i.usuarioInvitadorNombre) },
     { key: 'fechaInvitacion', header: 'Enviada', render: (i) => formatDate(i.fechaInvitacion) },
     { key: 'fechaRespuesta', header: 'Respondida', render: (i) => formatDate(i.fechaRespuesta) },
     { key: 'estado', header: 'Estado', render: (i) => <EnumBadge type="estadoInvitacion" value={i.estado} /> },
@@ -28,7 +28,10 @@ export default function InvitacionesSection({ plan, canManage }) {
 
   const fields = (item) => [
     { name: 'planId', label: 'Plan', type: 'number', hidden: true },
-    { name: 'usuarioInvitadoId', label: 'Id del usuario a invitar', type: 'number', required: true, min: 1, step: 1, lockOnEdit: true },
+    {
+      name: 'usuarioInvitadoId', label: 'Id del usuario a invitar', type: 'number', required: true, min: 1, step: 1, lockOnEdit: true,
+      hint: 'Cada persona ve su id en Mi perfil.',
+    },
     { name: 'estado', label: 'Estado', type: 'select', required: true, options: enumOptions('estadoInvitacion'), hidden: !item },
   ];
 

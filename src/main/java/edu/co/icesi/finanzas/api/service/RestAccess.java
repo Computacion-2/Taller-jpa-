@@ -44,13 +44,18 @@ public class RestAccess {
         if (entity instanceof Presupuesto e) return own(e.getUsuario());
         if (entity instanceof Deuda e) return own(e.getUsuario());
         if (entity instanceof AbonoDeuda e) return own(e.getDeuda().getUsuario());
-        if (entity instanceof PlanAhorro e) return own(e.getPropietario()) || participaciones
-            .findById(new ParticipacionPlanId(e.getId(), userId()))
-            .filter(p -> p.getEstado() == EstadoParticipacion.ACTIVO).isPresent();
-        if (entity instanceof AportePlan e) return own(e.getUsuario()) || own(e.getPlan().getPropietario());
+        if (entity instanceof PlanAhorro e) return participates(e);
+        // Los miembros activos ven los aportes y participantes del plan para conocer el avance comun.
+        if (entity instanceof AportePlan e) return own(e.getUsuario()) || participates(e.getPlan());
         if (entity instanceof InvitacionPlan e) return own(e.getUsuarioInvitado()) || own(e.getPlan().getPropietario());
-        if (entity instanceof ParticipacionPlan e) return own(e.getUsuario()) || own(e.getPlan().getPropietario());
+        if (entity instanceof ParticipacionPlan e) return own(e.getUsuario()) || participates(e.getPlan());
         return false;
+    }
+
+    private boolean participates(PlanAhorro plan) {
+        return own(plan.getPropietario()) || participaciones
+            .findById(new ParticipacionPlanId(plan.getId(), userId()))
+            .filter(p -> p.getEstado() == EstadoParticipacion.ACTIVO).isPresent();
     }
 
     public void requireRead(Object entity) {

@@ -17,7 +17,7 @@ export default function AportesSection({ plan, onChange }) {
 
   const columns = [
     { key: 'fechaAporte', header: 'Fecha', render: (a) => formatDate(a.fechaAporte) },
-    { key: 'usuarioId', header: 'Aportante', render: (a) => users.nameOf(a.usuarioId) },
+    { key: 'usuarioId', header: 'Aportante', render: (a) => users.nameOf(a.usuarioId, a.usuarioNombre) },
     { key: 'cuentaId', header: 'Cuenta', render: (a) => (isMine(a) ? cuentas.nameOf(a.cuentaId) : 'Privada') },
     { key: 'monto', header: 'Monto', align: 'right', render: (a) => <strong className="amount amount--in">{formatMoney(a.monto)}</strong> },
     { key: 'estado', header: 'Estado', render: (a) => <EnumBadge type="estadoAporte" value={a.estado} /> },

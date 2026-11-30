@@ -29,16 +29,6 @@ Requisitos: **JDK 17 o 21**, con `java` disponible en la terminal, e internet pa
 
 La base H2 y los datos demo se cargan automáticamente; no hay que instalar una base de datos. Detener con `Ctrl+C` antes de volver a compilar. Al reiniciar se restauran los datos demo y se pierden los cambios realizados.
 
-## Ubicación en el computador de la universidad
-
-El WAR quedó en el equipo **104M10**, en la carpeta `/home/computacion2/Documents/compu2 - miga`. Se ejecuta directamente con su servidor integrado:
-
-```shell
-java -jar "/home/computacion2/Documents/compu2 - miga/finanzas-personales-1.0.0.war"
-```
-
-En ese computador, abrir [http://localhost:8080/login](http://localhost:8080/login) y mantener la terminal abierta mientras se usa la aplicación.
-
 ## Credenciales y funciones por rol
 
 Las cuentas demo sirven para la web y para el login de la API:
@@ -49,7 +39,7 @@ Las cuentas demo sirven para la web y para el login de la API:
 | Usuario | estudiante@u.icesi.edu.co | Demo2026! |
 
 - **Administrador:** gestiona usuarios, roles, permisos y sus asignaciones desde la web o la API. También administra los catálogos y los registros financieros de los usuarios mediante la API.
-- **Usuario:** accede a la web sin los módulos administrativos. Mediante la API consulta su perfil, cambia su contraseña y gestiona sus cuentas, movimientos, categorías personales, presupuestos, deudas, abonos y planes de ahorro. El acceso a planes compartidos depende de su participación y de si es propietario.
+- **Usuario:** accede a la web sin los módulos administrativos. Mediante la API consulta su perfil, cambia su contraseña y gestiona sus cuentas, movimientos, categorías personales, presupuestos, deudas, abonos y planes de ahorro. Para participar en un plan compartido debe aceptar la invitación del propietario; los miembros ven el avance común.
 
 ## Probar la interfaz web
 

@@ -95,6 +95,8 @@ class RestIntegrationTest {
         String token = admin();
         String route = "/api/" + resource;
         ObjectNode input = sample(resource);
+        // Los datos demo ya traen esta misma invitacion pendiente y no se admiten duplicadas.
+        if (resource.equals("invitaciones-plan")) send(delete(route+"/1").header("Authorization","Bearer "+token),204);
         JsonNode created = send(body(post(route), input).header("Authorization", "Bearer " + token),201);
         String id = switch (resource) {
             case "participaciones-plan" -> created.get("planId").asText()+"/"+created.get("usuarioId").asText();
@@ -214,6 +216,67 @@ class RestIntegrationTest {
         ObjectNode registration=(ObjectNode)json("{\"nombreCompleto\":\"Registro\",\"correo\":\"nuevo@u.icesi.edu.co\",\"password\":\"Demo2026!\",\"monedaId\":1}");
         JsonNode user=send(body(post("/api/auth/registro"),registration),201);
         assertEquals(1,user.get("rolIds").size()); assertEquals(2,user.get("rolIds").get(0).asInt());
+    }
+
+    private String registrar(String correo) throws Exception {
+        return send(body(post("/api/auth/registro"),json("{\"nombreCompleto\":\"Invitado\",\"correo\":\"" + correo
+            + "\",\"password\":\"Demo2026!\",\"monedaId\":1}")),201).get("id").asText();
+    }
+
+    @Test void participarEnUnPlanExigeAceptarLaInvitacion() throws Exception {
+        String owner=student();
+        String id=registrar("invitado@u.icesi.edu.co"), guest=login("invitado@u.icesi.edu.co");
+        ObjectNode participation=sample("participaciones-plan"); participation.put("usuarioId",Long.parseLong(id));
+        send(body(post("/api/participaciones-plan"),participation).header("Authorization","Bearer "+owner),409);
+        send(body(post("/api/participaciones-plan"),participation).header("Authorization","Bearer "+guest),403);
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),404);
+
+        ObjectNode invitation=sample("invitaciones-plan"); invitation.put("usuarioInvitadoId",Long.parseLong(id));
+        JsonNode created=send(body(post("/api/invitaciones-plan"),invitation).header("Authorization","Bearer "+owner),201);
+        assertEquals("Invitado",created.get("usuarioInvitadoNombre").asText());
+        assertEquals("Viaje de fin de semestre",created.get("planNombre").asText());
+        send(body(post("/api/invitaciones-plan"),invitation).header("Authorization","Bearer "+owner),409);
+        String route="/api/invitaciones-plan/"+created.get("id").asText();
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),404);
+        invitation.put("estado","ACEPTADA");
+        send(body(put(route),invitation).header("Authorization","Bearer "+guest),200);
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),200);
+        invitation.put("estado","PENDIENTE");
+        send(body(post("/api/invitaciones-plan"),invitation).header("Authorization","Bearer "+owner),409);
+
+        // El miembro ve el avance comun, pero no modifica los aportes ajenos ni gestiona participantes.
+        assertEquals(1,send(get("/api/aportes-plan").header("Authorization","Bearer "+guest),200).size());
+        assertEquals(2,send(get("/api/participaciones-plan").header("Authorization","Bearer "+guest),200).size());
+        send(delete("/api/aportes-plan/1").header("Authorization","Bearer "+guest),403);
+        send(delete("/api/participaciones-plan/1/2").header("Authorization","Bearer "+guest),403);
+        send(get("/api/cuentas/1").header("Authorization","Bearer "+guest),404);
+    }
+
+    @Test void quienSeRetiraVuelveSoloSiAceptaOtraInvitacion() throws Exception {
+        String owner=student();
+        long id=Long.parseLong(registrar("vuelve@u.icesi.edu.co"));
+        String guest=login("vuelve@u.icesi.edu.co");
+        ObjectNode invitation=sample("invitaciones-plan"); invitation.put("usuarioInvitadoId",id);
+        String first="/api/invitaciones-plan/"+send(body(post("/api/invitaciones-plan"),invitation).header("Authorization","Bearer "+owner),201).get("id").asText();
+        invitation.put("estado","ACEPTADA");
+        send(body(put(first),invitation).header("Authorization","Bearer "+guest),200);
+        ObjectNode participation=sample("participaciones-plan"); participation.put("usuarioId",id); participation.put("estado","RETIRADO");
+        send(body(put("/api/participaciones-plan/1/"+id),participation).header("Authorization","Bearer "+owner),200);
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),404);
+        send(body(put(first),invitation).header("Authorization","Bearer "+guest),200);
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),404);
+        invitation.put("estado","PENDIENTE");
+        String second="/api/invitaciones-plan/"+send(body(post("/api/invitaciones-plan"),invitation).header("Authorization","Bearer "+owner),201).get("id").asText();
+        invitation.put("estado","ACEPTADA");
+        send(body(put(second),invitation).header("Authorization","Bearer "+guest),200);
+        send(get("/api/planes-ahorro/1").header("Authorization","Bearer "+guest),200);
+    }
+
+    @Test void laDeudaNoPuedeSerConUnoMismo() throws Exception {
+        ObjectNode input=sample("deudas"); input.put("contraparteUsuarioId",2);
+        send(body(post("/api/deudas"),input).header("Authorization","Bearer "+student()),400);
+        input.put("contraparteUsuarioId",1);
+        send(body(post("/api/deudas"),input).header("Authorization","Bearer "+student()),201);
     }
 
     @Test void validacionYConflictosDevuelvenErroresHttp() throws Exception {

@@ -12,6 +12,11 @@ import { toFormValues, toRequestBody } from '../../utils/formMapping';
 
 const always = () => true;
 
+/** Una regla puede ser un valor fijo o una funcion de las filas, que se evalua cuando ya cargaron. */
+function resolveRule(rule, rows, loading) {
+  return typeof rule === 'function' ? !loading && rule(rows) : rule;
+}
+
 function messages({ singular, female = false }) {
   const name = singular.charAt(0).toUpperCase() + singular.slice(1);
   const suffix = female ? 'a' : 'o';
@@ -32,6 +37,7 @@ function messages({ singular, female = false }) {
  * - fields: lista o funcion (item) => lista de campos del formulario.
  * - defaults: valores iniciales al crear. transform(body, item) ajusta el cuerpo antes de enviarlo.
  * - filter(row): filtra filas (p. ej. abonos de una deuda). onChange(): se llama tras cada cambio.
+ * - canCreate: booleano o funcion (rows) => booleano.
  * - variant="section" la muestra como bloque dentro de otra pagina.
  */
 export default function CrudPage({
@@ -86,7 +92,7 @@ export default function CrudPage({
     </div>
   );
 
-  const createButton = canCreate && (
+  const createButton = resolveRule(canCreate, rows, loading) && (
     <Button icon="plus" onClick={() => setEditing({ item: null })}>{text.create}</Button>
   );
 

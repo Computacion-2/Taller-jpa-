@@ -7,6 +7,7 @@ public record AportePlanDto(
     Long id,
     Long planId,
     Long usuarioId,
+    String usuarioNombre,
     Long cuentaId,
     BigDecimal monto,
     LocalDate fechaAporte,

@@ -59,6 +59,7 @@ export default function ProfilePage() {
       <div className="profile-grid">
         <Card title="Información personal">
           <dl className="details">
+            <div><dt>Id de usuario</dt><dd>{user.id}</dd></div>
             <div><dt>Nombre</dt><dd>{user.nombreCompleto}</dd></div>
             <div><dt>Correo</dt><dd>{user.correo}</dd></div>
             <div><dt>Moneda principal</dt><dd>{monedas.nameOf(user.monedaId)}</dd></div>

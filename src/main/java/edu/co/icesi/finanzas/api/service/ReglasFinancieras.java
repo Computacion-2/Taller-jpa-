@@ -68,6 +68,9 @@ public class ReglasFinancieras {
             if (e.getContraparteUsuario() == null && (e.getContraparteNombre() == null || e.getContraparteNombre().isBlank())) {
                 throw invalid("Debe indicar una contraparte");
             }
+            if (e.getContraparteUsuario() != null && e.getContraparteUsuario().getId().equals(e.getUsuario().getId())) {
+                throw invalid("La contraparte debe ser otra persona");
+            }
             BigDecimal paid = BigDecimal.ZERO;
             if (old instanceof Deuda before) {
                 sameUser(before.getUsuario(), e.getUsuario());
@@ -102,6 +105,14 @@ public class ReglasFinancieras {
         if (entity instanceof ParticipacionPlan e) {
             activePlan(e.getPlan());
             if (e.getPlan().getTipo() == TipoPlan.INDIVIDUAL) sameUser(e.getPlan().getPropietario(), e.getUsuario());
+            // El propietario solo se registra a si mismo: los demas participan al aceptar una invitacion.
+            if (old == null && !access.admin() && !access.own(e.getUsuario())) {
+                throw conflict("Para agregar a otra persona envie una invitacion; participa cuando la acepte");
+            }
+            if (e.getFechaAceptacion() == null) {
+                e.setFechaAceptacion(old instanceof ParticipacionPlan before && before.getFechaAceptacion() != null
+                    ? before.getFechaAceptacion() : LocalDate.now());
+            }
             if (e.getEstado() == EstadoParticipacion.RETIRADO) noActiveContributions(e);
         }
         if (entity instanceof InvitacionPlan e) invitation(e, (InvitacionPlan) old);
@@ -171,6 +182,12 @@ public class ReglasFinancieras {
         if (old == null) {
             if (!access.admin() && !access.own(e.getPlan().getPropietario())) throw new org.springframework.security.access.AccessDeniedException("Solo el propietario invita");
             if (e.getEstado() != EstadoInvitacion.PENDIENTE) throw invalid("La invitacion debe comenzar pendiente");
+            if (access.member(e.getPlan(), e.getUsuarioInvitado())) throw conflict("El usuario ya participa en el plan");
+            if (em.createQuery("select count(i) from InvitacionPlan i where i.plan.id = :plan and i.usuarioInvitado.id = :user and i.estado = :estado", Long.class)
+                    .setParameter("plan", e.getPlan().getId()).setParameter("user", e.getUsuarioInvitado().getId())
+                    .setParameter("estado", EstadoInvitacion.PENDIENTE).getSingleResult() > 0) {
+                throw conflict("El usuario ya tiene una invitacion pendiente para este plan");
+            }
             e.setUsuarioInvitador(e.getPlan().getPropietario());
             e.setFechaInvitacion(LocalDate.now());
         } else {
@@ -183,9 +200,14 @@ public class ReglasFinancieras {
             e.setFechaInvitacion(old.getFechaInvitacion());
             e.setFechaRespuesta(e.getEstado() == EstadoInvitacion.PENDIENTE ? null :
                 (old.getFechaRespuesta() == null ? LocalDate.now() : old.getFechaRespuesta()));
-            if (e.getEstado() == EstadoInvitacion.ACEPTADA) {
+            // Solo al pasar de pendiente a aceptada: editar una invitacion ya respondida no revive a quien se retiro.
+            if (old.getEstado() != e.getEstado() && e.getEstado() == EstadoInvitacion.ACEPTADA) {
                 var id = new ParticipacionPlanId(e.getPlan().getId(), e.getUsuarioInvitado().getId());
-                if (em.find(ParticipacionPlan.class, id) == null) {
+                var existing = em.find(ParticipacionPlan.class, id);
+                if (existing != null) {
+                    existing.setEstado(EstadoParticipacion.ACTIVO);
+                    existing.setFechaAceptacion(LocalDate.now());
+                } else {
                     var member = new ParticipacionPlan();
                     member.setId(id);
                     member.setPlan(e.getPlan());

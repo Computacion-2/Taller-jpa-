@@ -7,6 +7,9 @@ public interface InvitacionPlanMapper {
     @Mapping(target = "planId", source = "plan.id")
     @Mapping(target = "usuarioInvitadoId", source = "usuarioInvitado.id")
     @Mapping(target = "usuarioInvitadorId", source = "usuarioInvitador.id")
+    @Mapping(target = "planNombre", source = "plan.nombre")
+    @Mapping(target = "usuarioInvitadoNombre", source = "usuarioInvitado.nombreCompleto")
+    @Mapping(target = "usuarioInvitadorNombre", source = "usuarioInvitador.nombreCompleto")
     InvitacionPlanDto entityToDto(InvitacionPlan entity);
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "plan.id", source = "planId")
