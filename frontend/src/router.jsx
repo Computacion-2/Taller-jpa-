@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router';
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/routing/ProtectedRoute';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute';
+import { FINANCE_ACCESS } from './auth/roles';
 
 // Cada pagina se descarga solo cuando se visita (code splitting con React.lazy).
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -11,6 +12,12 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ForbiddenPage = lazy(() => import('./pages/ForbiddenPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+const CuentasPage = lazy(() => import('./pages/finanzas/CuentasPage'));
+const MovimientosPage = lazy(() => import('./pages/finanzas/MovimientosPage'));
+const RecurrentesPage = lazy(() => import('./pages/finanzas/RecurrentesPage'));
+const CategoriasPage = lazy(() => import('./pages/finanzas/CategoriasPage'));
+const PresupuestosPage = lazy(() => import('./pages/finanzas/PresupuestosPage'));
 
 /**
  * Mapa de rutas de la SPA.
@@ -35,6 +42,16 @@ const routes = [
           { path: '/', element: <DashboardPage /> },
           { path: '/perfil', element: <ProfilePage /> },
           { path: '/acceso-denegado', element: <ForbiddenPage /> },
+          {
+            element: <ProtectedRoute allow={FINANCE_ACCESS} />,
+            children: [
+              { path: '/cuentas', element: <CuentasPage /> },
+              { path: '/movimientos', element: <MovimientosPage /> },
+              { path: '/recurrentes', element: <RecurrentesPage /> },
+              { path: '/categorias', element: <CategoriasPage /> },
+              { path: '/presupuestos', element: <PresupuestosPage /> },
+            ],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
